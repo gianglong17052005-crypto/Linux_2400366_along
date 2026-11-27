@@ -1,0 +1,87 @@
+
+
+
+#!/bin/bash
+
+# SINH VIEN: GIANG A LONG
+
+
+BASE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+FILE="$BASE_DIR/data/sinhvien.txt"
+
+if [ ! -f "$FILE" ]; then
+    echo "Khong tim thay file sinhvien.txt!"
+    exit 1
+fi
+
+while true
+do
+    clear
+    echo "=========================================="
+    echo "             GIANG A LONG"
+    echo "       CHUONG TRINH QUAN LY SINH VIEN"
+    echo "=========================================="
+    echo "1. Hien thi danh sach sinh vien"
+    echo "2. Tim kiem sinh vien theo ma"
+    echo "3. Thong ke sinh vien dat va khong dat"
+    echo "4. Tinh diem trung binh"
+    echo "5. Tim sinh vien co diem cao nhat"
+    echo "6. Sap xep sinh vien theo diem giam dan"
+    echo "0. Thoat"
+    echo "=========================================="
+
+    read -p "Nhap lua chon: " chon
+
+    case "$chon" in
+        1)
+            echo "DANH SACH SINH VIEN"
+            cat "$FILE"
+            ;;
+        2)
+            read -p "Nhap ma sinh vien: " ma
+            awk -F',' -v ma="$ma" '
+            $1 == ma { print; found=1 }
+            END {
+                if (!found) print "Khong tim thay sinh vien!"
+            }' "$FILE"
+            ;;
+        3)
+            dat=$(awk -F',' '$3 >= 5 { dem++ } END { print dem+0 }' "$FILE")
+            khongdat=$(awk -F',' '$3 < 5 { dem++ } END { print dem+0 }' "$FILE")
+            echo "So sinh vien dat: $dat"
+            echo "So sinh vien khong dat: $khongdat"
+            ;;
+        4)
+            awk -F',' '
+            {
+                tong += $3
+                dem++
+            }
+            END {
+                if (dem > 0)
+                    printf "Diem trung binh: %.2f\n", tong/dem
+                else
+                    print "Khong co du lieu!"
+            }' "$FILE"
+            ;;
+        5)
+            max=$(awk -F',' 'BEGIN { max=-1 } $3 > max { max=$3 } END { print max }' "$FILE")
+            echo "Sinh vien co diem cao nhat:"
+            awk -F',' -v max="$max" '$3 == max { print }' "$FILE"
+            ;;
+        6)
+            echo "DANH SACH SAP XEP GIAM DAN THEO DIEM:"
+            sort -t',' -k3,3nr "$FILE"
+            ;;
+        0)
+            echo "GIANG A LONG - KET THUC CHUONG TRINH!"
+            exit 0
+            ;;
+        *)
+            echo "Lua chon khong hop le!"
+            ;;
+    esac
+
+    echo ""
+    read -p "Nhan Enter de tiep tuc..."
+done
