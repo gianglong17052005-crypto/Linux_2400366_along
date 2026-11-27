@@ -53,3 +53,6 @@ echo "$(date '+%Y-%m-%d %H:%M:%S') | $BACKUP_FILE | $STATUS" >> "$LOG_FILE"
 echo
 echo "===== DANH SACH FILE SAO LUU ====="
 ls -lh "$BACKUP_DIR"
+echo
+echo "Tong so file sao luu:"
+find "$BACKUP_DIR" -maxdepth 1 -type f -name "backup_*.tar.gz" | wc -l
